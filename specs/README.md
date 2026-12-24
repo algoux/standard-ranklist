@@ -8,9 +8,8 @@ srk is designed primarily for ICPC-style and OI-style programming contests but i
 
 ## Status
 
-- **Specification Version:** 0.3.14
-- **Status:** Draft
-- **Last Updated:** 2026-06-12
+- **Specification Version:** 0.4.0
+- **Last Updated:** 2026-12-24
 
 ## Table of Contents
 

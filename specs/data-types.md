@@ -28,32 +28,34 @@ A `string` enumeration representing a unit of time.
 
 | Value | Meaning |
 |-------|---------|
+| `"ns"` | Nanoseconds |
+| `"us"` | Microseconds |
 | `"ms"` | Milliseconds |
 | `"s"` | Seconds |
-| `"min"` | Minutes |
+| `"m"`, `"min"` | Minutes |
 | `"h"` | Hours |
 | `"d"` | Days |
 
 ## TimeDuration
 
-A two-element JSON array representing a duration of time.
+A duration MUST be either a two-element tuple `[number, TimeUnit]` or a [TimeDurationString](#timedurationstring). Both forms can be used in the same ranklist. The numeric part of a tuple MUST be finite. Fractional values such as `[1.5, "h"]` are valid. Implementations SHOULD prefer integers for precision.
 
-**Format:** `[number, TimeUnit]`
+Version 0.4.0 adds `ns`, `us` and `m`. The minute unit `m` and its alias `min` both represent 60 seconds.
 
-- The first element is a `number` representing the magnitude. It MUST be a non-negative finite number.
-- The second element is a [TimeUnit](#timeunit) string representing the unit.
+### TimeDurationString
 
-**Examples:**
+Since 0.4.0, duration strings use `[-]H:MM:SS[.fraction]` and MUST match `^-?[0-9]+:[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?$`. The hour field is mandatory and may exceed 23. The optional minus sign applies to the entire duration. The fractional part represents a decimal fraction of a second.
 
-```json
-[25, "ms"]
-[120, "s"]
-[60, "min"]
-[5, "h"]
-[1, "d"]
-```
+When writing fractional seconds, producers SHOULD use 3 digits for milliseconds, 6 for microseconds, or 9 for nanoseconds, padding with trailing zeros as needed. For example, the preferred representation of 100 ms is `"0:00:00.100"`. The shorter form `"0:00:00.1"` is equally valid and represents the same duration. All fractional lengths from 1 to 9 digits remain valid.
 
-> **Note:** The numeric value MAY be a non-integer (e.g., `[1.5, "h"]`), but implementations SHOULD prefer integer values for precision.
+| String | Equivalent tuple |
+|---|---|
+| `"0:05:04"` | `[304, "s"]` |
+| `"10:07:21"` | `[36441, "s"]` |
+| `"2:00:00.042"` | `[7200042, "ms"]` |
+| `"0:00:00.123400"` | `[123400, "us"]` |
+| `"0:00:01.123456789"` | `[1123456789, "ns"]` |
+| `"-0:14:50"` | `[-890, "s"]` |
 
 ## I18NStringSet
 

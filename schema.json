@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://unpkg.com/@algoux/standard-ranklist@0.3.14/schema.json",
+  "$id": "https://unpkg.com/@algoux/standard-ranklist@0.4.0/schema.json",
   "title": "Standard Ranklist Schema",
   "description": "Standard Ranklist",
   "type": "object",
@@ -95,26 +95,42 @@
     },
     "TimeUnit": {
       "type": "string",
+      "description": "Time unit. Both 'm' and its alias 'min' mean one minute (60 seconds). Version 0.4.0 adds 'ns' (nanoseconds), 'us' (microseconds) and 'm'.",
       "enum": [
+        "ns",
+        "us",
         "ms",
         "s",
+        "m",
         "min",
         "h",
         "d"
       ]
     },
     "TimeDuration": {
-      "type": "array",
-      "items": [
+      "description": "A duration expressed as a [number, TimeUnit] tuple or a TimeDurationString. Either form can be used wherever a duration is expected.",
+      "oneOf": [
         {
-          "type": "number"
+          "type": "array",
+          "items": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/TimeUnit"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
         },
         {
-          "$ref": "#/definitions/TimeUnit"
+          "type": "string",
+          "title": "TimeDurationString",
+          "description": "A duration in the format [-]H:MM:SS[.fraction]. Hours are required and may exceed 23. Minutes and seconds each use two digits from 00 to 59. A leading minus sign applies to the whole duration. The optional fraction contains 1 to 9 digits. Prefer 3, 6 or 9 digits for milliseconds, microseconds or nanoseconds respectively. Pad with trailing zeros as needed, e.g. 0:00:00.100 for 100 ms.",
+          "pattern": "^-?[0-9]+:[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?$",
+          "since": "0.4.0"
         }
       ],
-      "minItems": 2,
-      "maxItems": 2,
       "examples": [
         [
           25,
@@ -127,7 +143,13 @@
         [
           60,
           "s"
-        ]
+        ],
+        "0:05:04",
+        "10:07:21",
+        "2:00:00.042",
+        "0:00:00.123400",
+        "0:00:01.123456789",
+        "-0:14:50"
       ]
     },
     "I18NStringSet": {
@@ -668,7 +690,7 @@
         "preset"
       ],
       "additionalProperties": false,
-      "description": "A series preset which is used to generate rank without any special process.\nThis preset will directly assign rank to each user in ascending order if their scores are different."
+      "description": "Rank eligible users in row order using the sorter's tie rules."
     },
     "RankSeriesRulePresetUniqByUserField": {
       "type": "object",
@@ -704,7 +726,7 @@
         "options"
       ],
       "additionalProperties": false,
-      "description": "A series preset which is used to generate rank by unique user field value.\nThis preset will pick a subset of users with different specified user field values to assign rank in ascending order.\nIf multiple users have the same value of the field, only the first one will be picked."
+      "description": "Keep the first eligible user in row order for each distinct field value.\nRank the retained users in that order using the sorter's tie rules."
     },
     "RankSeriesRulePresetICPC": {
       "type": "object",
@@ -849,17 +871,29 @@
       "description": "A series preset which is used to generate rank by ICPC rules.\nThis preset will calculate rank by classic ICPC rules."
     },
     "RankSeriesRulePreset": {
-      "oneOf": [
-        {
+      "type": "object",
+      "$comment": "Select the preset before applying defaults so options from other presets cannot leak into this rule.",
+      "if": {
+        "properties": {
+          "preset": { "const": "ICPC" }
+        }
+      },
+      "then": {
+        "$ref": "#/definitions/RankSeriesRulePresetICPC"
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "preset": { "const": "Normal" }
+          }
+        },
+        "then": {
           "$ref": "#/definitions/RankSeriesRulePresetNormal"
         },
-        {
+        "else": {
           "$ref": "#/definitions/RankSeriesRulePresetUniqByUserField"
-        },
-        {
-          "$ref": "#/definitions/RankSeriesRulePresetICPC"
         }
-      ],
+      },
       "description": "Rank series rule preset"
     },
     "RankSeries": {
@@ -929,7 +963,7 @@
             "$ref": "#/definitions/Solution"
           },
           "default": [],
-          "description": "Solutions for this problem (sorted by submission time in ascending order).\nMay include all submissions regardless of result type.\nThis array is not limited to effective submissions only.\nIf no solutions provided, auto-sort feature will be disabled."
+          "description": "Solutions for this problem (sorted by submission time in ascending order).\nMay include all submissions regardless of result type.\nThis array is not limited to effective submissions only.\nWithout submission history, disable features that require it, such as submission replay.\nFor a confirmed AC or FB, lastAccepted can still use the problem's summary time."
         }
       },
       "required": [
@@ -1133,7 +1167,7 @@
             },
             "rankingTimePrecision": {
               "$ref": "#/definitions/TimeUnit",
-              "description": "Time precision when calculating rankings.\nThis will only affect the rankings.\nIt is equivalent to converting the final total time to the target precision before calculating rankings of series.\nUsing lower precision means there is a higher probability of ranking ties.\nThe default behavior is no converting, based on raw total time after calculating ranklist.",
+              "description": "Precision for comparing total penalty (`scoreTime`) and last effective acceptance (`lastAccepted`).\nConvert and round each selected key independently.\nThis affects ordering and tied ranks only.\nDefault: Compare both values at their original precision.",
               "since": "0.3.7"
             },
             "rankingTimeRounding": {
@@ -1144,7 +1178,7 @@
                 "round"
               ],
               "default": "floor",
-              "description": "The rounding method of converting time unit to specified time precision when calculating rankings",
+              "description": "Rounding applied independently to each ranking key after conversion.\nIgnored when `rankingTimePrecision` is absent.",
               "since": "0.3.7"
             },
             "extendedAlgorithms": {
@@ -1154,6 +1188,21 @@
               },
               "description": "Extended algorithms for ICPC sorter.\nOnce one or more algorithm object fields are specified, they take effect.\nMultiple derived algorithms can be specified at the same time.",
               "since": "0.3.14"
+            },
+            "sortCriteria": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "scoreValue.desc",
+                  "scoreTime.asc",
+                  "lastAccepted.asc"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Multi-level sort criteria for ICPC sorter.\nThe first criterion has the highest priority, and the last criterion has the lowest priority.\nlastAccepted uses the latest first AC/FB across solved problems and then applies ranking precision, while repeated ACs and frozen results do not count.\n\nIf omitted, use the ranklist version to determine the default.\nBefore `0.4.0`, the equivalent default is `['scoreValue.desc', 'scoreTime.asc']`.\nFrom `0.4.0` onward, the default is `['scoreValue.desc', 'scoreTime.asc', 'lastAccepted.asc']`.",
+              "since": "0.4.0"
             }
           },
           "additionalProperties": false,
@@ -1186,14 +1235,19 @@
       "description": "Score sorter"
     },
     "Sorter": {
-      "oneOf": [
-        {
-          "$ref": "#/definitions/SorterICPC"
-        },
-        {
-          "$ref": "#/definitions/SorterScore"
+      "type": "object",
+      "$comment": "Select the algorithm before applying defaults so ICPC options cannot leak into score sorters.",
+      "if": {
+        "properties": {
+          "algorithm": { "const": "ICPC" }
         }
-      ],
+      },
+      "then": {
+        "$ref": "#/definitions/SorterICPC"
+      },
+      "else": {
+        "$ref": "#/definitions/SorterScore"
+      },
       "description": "Sorter"
     }
   }

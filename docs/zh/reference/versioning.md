@@ -21,6 +21,7 @@ srk 遵循 [语义化版本 2.0.0](https://semver.org/lang/zh-CN/)，版本号�
 
 | 版本 | 主要变更 |
 |------|---------|
+| 0.4.0 | 支持[时间段字符串](./data-types.md#timedurationstring)，新增 `ns`、`us` 和 `m`。ICPC 排序器新增 [sortCriteria](../guide/sorter.md#sortcriteria)，默认采用三级排序。总罚时和末次有效通过时间共用排名精度，分别取整 |
 | 0.3.14 | 为 ICPC 排序器添加 `extendedAlgorithms` 派生算法配置 |
 | 0.3.13 | 添加 `ExternalUser.role` 字段和 `SolutionResultFull` 枚举 `IDLE` |
 | 0.3.12 | 添加 `RelativePath` 图片类型 |

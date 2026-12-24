@@ -4,7 +4,7 @@ Copyright (c) algoUX. All rights reserved.
 ***************************************************************************** */
 
 export type Type = 'general';
-export type Version = '0.3.14';
+export type Version = '0.4.0';
 
 //#region common
 
@@ -18,7 +18,23 @@ export type Version = '0.3.14';
 export type DatetimeISOString = string;
 
 /** Time unit. */
-export type TimeUnit = 'ms' | 's' | 'min' | 'h' | 'd';
+export type TimeUnit = 'ns' | 'us' | 'ms' | 's' | 'm' | /** alias for 'm' */ 'min' | 'h' | 'd';
+
+/**
+ * Time duration string in the format `[-]H:MM:SS[.fraction]`.
+ * Hours are required. The optional fraction contains 1 to 9 digits.
+ * Prefer 3, 6 or 9 digits for milliseconds, microseconds or nanoseconds respectively.
+ * Pad with trailing zeros as needed, e.g. `0:00:00.100` for 100 ms.
+ * @example
+ * '0:05:04' (5 minutes and 4 seconds)
+ * '10:07:21' (10h 7m 21s, with second precision)
+ * '2:00:00.042' (2h 0m 0s 42ms, with millisecond precision)
+ * '0:00:00.123400' (123ms 400us, with microsecond precision)
+ * '0:00:01.123456789' (1s 123ms 456us 789ns, with nanosecond precision)
+ * '-0:14:50' (-14m 50s, negative duration)
+ * @since 0.4.0
+ */
+export type TimeDurationString = string;
 
 /**
  * Time duration.
@@ -27,7 +43,7 @@ export type TimeUnit = 'ms' | 's' | 'min' | 'h' | 'd';
  * [2, 's'] // 2s
  * [60, 's'] // 1m
  */
-export type TimeDuration = [number, TimeUnit];
+export type TimeDuration = [number, TimeUnit] | TimeDurationString;
 
 /**
  * i18n string set.
@@ -377,8 +393,7 @@ export interface RankSeriesSegment {
 }
 
 /**
- * A series preset which is used to generate rank without any special process.
- * This preset will directly assign rank to each user in ascending order if their scores are different.
+ * Rank eligible users in row order using the sorter's tie rules.
  */
 export interface RankSeriesRulePresetNormal {
   preset: 'Normal';
@@ -392,9 +407,8 @@ export interface RankSeriesRulePresetNormal {
 }
 
 /**
- * A series preset which is used to generate rank by unique user field value.
- * This preset will pick a subset of users with different specified user field values to assign rank in ascending order.
- * If multiple users have the same value of the field, only the first one will be picked.
+ * Keep the first eligible user in row order for each distinct field value.
+ * Rank the retained users in that order using the sorter's tie rules.
  */
 export interface RankSeriesRulePresetUniqByUserField {
   preset: 'UniqByUserField';
@@ -568,7 +582,8 @@ export interface RankProblemStatus {
    * Solutions for this problem (sorted by submission time in ascending order).
    * May include all submissions regardless of result type.
    * This array is not limited to effective submissions only.
-   * If no solutions provided, auto-sort feature will be disabled.
+   * Without submission history, disable features that require it, such as submission replay.
+   * For a confirmed AC or FB, lastAccepted can still use the problem's summary time.
    * @defaultValue []
    */
   solutions?: Solution[];
@@ -689,24 +704,35 @@ export interface SorterICPC extends SorterBase {
     timeRounding?: 'floor' | 'ceil' | 'round';
 
     /**
-     * Time precision when calculating rankings.
-     *
-     * This will only affect the rankings.
-     *
-     * It is equivalent to converting the final total time to the target precision before calculating rankings of series.
-     *
-     * Using lower precision means there is a higher probability of ranking ties.
-     * @defaultValue No converting, based on raw total time after calculating ranklist
+     * Precision for comparing total penalty (`scoreTime`) and last effective acceptance (`lastAccepted`).
+     * Convert and round each selected key independently.
+     * This affects ordering and tied ranks only.
+     * @defaultValue Compare both values at their original precision.
      * @since 0.3.7
      */ 
     rankingTimePrecision?: TimeUnit;
 
     /**
-     * The rounding method of converting time unit to specified time precision when calculating rankings.
+     * Rounding applied independently to each ranking key after conversion.
+     * Ignored when `rankingTimePrecision` is absent.
      * @defaultValue 'floor'
      * @since 0.3.7
      */
     rankingTimeRounding?: 'floor' | 'ceil' | 'round';
+
+    /**
+     * Multi-level sort criteria for ICPC sorter.
+     * The first criterion has the highest priority, and the last criterion has the lowest priority.
+     * lastAccepted uses the latest first AC/FB across solved problems and then applies ranking precision,
+     * while repeated ACs and frozen results do not count.
+     *
+     * If omitted, use the ranklist version to determine the default.
+     * Before `0.4.0`, the equivalent default is `['scoreValue.desc', 'scoreTime.asc']`.
+     * From `0.4.0` onward, the default is `['scoreValue.desc', 'scoreTime.asc', 'lastAccepted.asc']`.
+     * @defaultValue ['scoreValue.desc', 'scoreTime.asc', 'lastAccepted.asc']
+     * @since 0.4.0
+     */
+    sortCriteria?: Array<'scoreValue.desc' | 'scoreTime.asc' | 'lastAccepted.asc'>;
 
     /**
      * Extended algorithms for ICPC sorter.

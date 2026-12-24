@@ -10,7 +10,7 @@ srk currently defines two sorting algorithms:
 
 | Algorithm | Use Case |
 |-----------|----------|
-| `"ICPC"` | ICPC format (by problems solved descending, then penalty ascending) |
+| `"ICPC"` | ICPC with configurable sorting and ties |
 | `"score"` | Pure score format (by total score descending) |
 
 ## ICPC Sorter
@@ -26,12 +26,25 @@ srk currently defines two sorting algorithms:
 }
 ```
 
-#### Sorting Rules
+### sortCriteria
 
-1. **Problems solved descending** — More problems solved ranks higher
-2. **Total penalty ascending** — With equal problems solved, less penalty ranks higher
+`sorter.config.sortCriteria` controls both row order and tied ranks. The first criterion has the highest priority. Compare the next criterion only when the preceding values match. Users who match on every criterion share a rank, e.g. `1, 1, 3`.
 
-Participants with the same number of problems solved and the same penalty **tie**.
+SRK 0.4.0 uses the following order by default. An explicit list replaces the entire default and must contain at least one criterion, with no duplicates.
+
+| Priority | Criterion | Comparison |
+|---|---|---|
+| 1 | `scoreValue.desc` | More solved problems (`score.value`) first |
+| 2 | `scoreTime.asc` | Lower total penalty (`score.time`) first |
+| 3 | `lastAccepted.asc` | Earlier last effective acceptance first |
+
+To compute `lastAccepted`, take the first AC or FB for each problem with a confirmed AC or FB result. Ignore repeated accepts and frozen results (`?`). Use the problem's summary time if the first acceptance time is unavailable. Take the latest of those times, or zero when none are known, then apply ranking precision. Per-problem rounding and wrong-attempt penalties do not enter this comparison.
+
+The ranklist's `version` determines the default. Versions before 0.4.0 use only the first two criteria. The JSON Schema leaves `sortCriteria` unset so consumers can select the appropriate default. To keep the earlier behavior when upgrading, add the following field to `sorter.config` and keep the other settings unchanged.
+
+```json
+{ "sortCriteria": ["scoreValue.desc", "scoreTime.asc"] }
+```
 
 ### penalty
 
@@ -94,7 +107,7 @@ The configuration above makes CE, NOUT, and UKE also count toward penalty.
 
 #### timePrecision / timeRounding
 
-These affect the precision of problem acceptance time calculations (when not configured, the most precise precision is used). That is, at what precision each acceptance time should be accumulated into the total penalty:
+These settings control how each problem's acceptance time is rounded before it contributes to the total penalty. Omit `timePrecision` to use the original times.
 
 ```json
 {
@@ -109,7 +122,7 @@ Using the configuration above as an example, if a first AC submission time in th
 
 #### rankingTimePrecision / rankingTimeRounding
 
-These affect the precision used when comparing total penalties for ranking, to determine whether segment ties exist (when not configured, the most precise precision is used):
+From 0.4.0, `rankingTimePrecision` sets the comparison unit for both total penalty and last effective acceptance. Convert each selected key separately, then apply `rankingTimeRounding`. Choose `floor` (default), `ceil` or `round` (nearest integer, with halves rounded toward positive infinity). If the unit is omitted, comparison uses full precision and ignores the rounding option.
 
 ```json
 {
@@ -120,7 +133,9 @@ These affect the precision used when comparing total penalties for ranking, to d
 }
 ```
 
-Using the configuration above as an example, if two participants have total penalties of `[6000, "s"]` and `[6059, "s"]`, when computing rankings, the total penalties are converted to `[100, "min"]` and `[100, "min"]`, treated as a tie, which may affect segment allocation.
+Suppose two teams have equal solved counts and identical penalties of 28 minutes. Their last effective acceptances occur at `0:28:47.567` and `0:28:49.143`. With three criteria and full precision the earlier team leads. The configuration above compares both times as 28 minutes, so the teams tie. Different minutes still break the tie.
+
+Ranking conversion preserves stored penalties, statuses and submission times. For 0.3.x defaults, total penalty is the only time key.
 
 ## Score Sorter
 

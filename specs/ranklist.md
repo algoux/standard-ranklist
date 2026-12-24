@@ -47,7 +47,7 @@ The `_now` field is an [internal/runtime field](README.md#internal-fields-conven
 ```json
 {
   "type": "general",
-  "version": "0.3.14",
+  "version": "0.4.0",
   "contest": {
     "title": "ACM ICPC World Finals 2018",
     "startAt": "2018-04-19T17:00:00+08:00",
@@ -374,7 +374,7 @@ The `result` field represents the **summary status** of the problem for this use
 
 The `solutions` array, when present, provides the **detailed submission history**. Producers MUST order the `solutions` array by submission time in ascending order (earliest first). The array MAY include all submissions regardless of result type — including submissions whose results match `noPenaltyResults` (e.g., `"CE"`, `"?"`, `null`). This array is not limited to effective submissions only; it serves as a complete record of all attempts.
 
-If `solutions` is provided, implementations MAY use it to enable features such as submission timeline replay or animation. If `solutions` is absent or empty, auto-sort features based on solution data SHOULD be disabled.
+If `solutions` is provided, implementations MAY use it to replay the submission timeline. When it is absent or empty, implementations SHOULD disable features that require that history. Sorting by the stored scores remains possible. For a confirmed `AC` or `FB`, [`lastAccepted`](sorting.md#sorting-order) uses the problem's summary time when the first accepted submission is unavailable.
 
 When both `result` and `solutions` are present, the `result` field is authoritative for the summary status. Implementations MUST NOT derive the summary status solely from the `solutions` array, as the `result` may reflect post-contest adjustments (e.g., rejudging).
 

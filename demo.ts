@@ -1,9 +1,9 @@
 import * as srk from '.';
 
-const ranklist: srk.Ranklist = {
+export const ranklist: srk.Ranklist = {
   type: 'general',
-  version: '0.3.14',
-  remarks: 'This is a demo ranklist.',
+  version: '0.4.0',
+  remarks: 'This example scores one team on two problems. Problem statistics cover the full contest.',
   contributors: ['bLue <mail@example.com> (https://example.com/)'],
   contest: {
     title: 'ACM ICPC World Finals 2018',
@@ -78,8 +78,8 @@ const ranklist: srk.Ranklist = {
         avatar: '',
       },
       score: {
-        value: 9,
-        time: [1427, 'min'],
+        value: 2,
+        time: [166, 'min'],
       },
       statuses: [
         {

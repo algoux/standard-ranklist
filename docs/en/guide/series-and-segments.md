@@ -61,7 +61,7 @@ The `rule` field defines the ranking computation rule, with three presets availa
 
 ### Normal — Simple Ranking
 
-Ranks directly by score in descending order; ties share the same rank:
+Rank eligible participants in row order using the sorter's tie rules. For example, if the ICPC sorter specifies only `["scoreTime.asc"]` in [sortCriteria](./sorter.md#sortcriteria), the Normal series compares only total penalty.
 
 ```json
 {
@@ -88,7 +88,7 @@ The Normal preset only computes rankings — it does not assign participants to 
 
 ### UniqByUserField — Deduplicate by Field
 
-Deduplicates by a specified field, keeping only the highest-ranked participant for each unique value. A typical use case is "School Rank":
+Keep the first eligible participant in row order for each distinct field value, even when several participants are tied. Rank the retained participants using the sorter's tie rules. A typical use case is school ranking.
 
 ```json
 {
@@ -137,7 +137,7 @@ Specifies a fixed number of participants for each segment:
 
 The example above means: 4 Gold, 4 Silver, 4 Bronze.
 
-The `noTied` option enforces no ties, using the `rows` array order to determine segment placement:
+The `noTied` option uses input order to split ties for segment placement. Displayed ranks stay unchanged.
 
 ```json
 {
@@ -146,7 +146,7 @@ The `noTied` option enforces no ties, using the `rows` array order to determine 
 ```
 
 :::warning Caution
-Use the noTied option carefully, as it may lead to unfair rankings. It is recommended only for contests that require an absolute medal count.
+Use `noTied` only when medal counts must be exact. To break ties in the displayed ranks, configure [sortCriteria](./sorter.md#sortcriteria).
 :::
 
 #### By Ratio (ratio)
@@ -168,7 +168,7 @@ This means: 10% Gold, 20% Silver, 30% Bronze. With 248 participants, that's 25 G
 |--------|-------------|---------|
 | `rounding` | Rounding method: `"floor"` / `"ceil"` / `"round"` | `"ceil"` |
 | `denominator` | Denominator calculation: `"all"` / `"submitted"` / `"scored"` | `"all"` |
-| `noTied` | Whether to enforce no ties | `false` |
+| `noTied` | Split ties in row order for segment allocation only | `false` |
 
 #### Using Both ratio and count
 

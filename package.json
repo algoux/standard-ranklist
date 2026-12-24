@@ -1,6 +1,6 @@
 {
   "name": "@algoux/standard-ranklist",
-  "version": "0.3.14",
+  "version": "0.4.0",
   "description": "Standard Ranklist",
   "types": "index.d.ts",
   "jsonSchema": "schema.json",
@@ -10,7 +10,7 @@
     "specs/"
   ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node scripts/test-schema.cjs"
   },
   "repository": {
     "type": "git",
@@ -23,6 +23,8 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^12.7.4",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "ts-node": "^8.3.0",
     "typescript": "3.8.3"
   }

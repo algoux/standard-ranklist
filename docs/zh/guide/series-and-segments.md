@@ -61,7 +61,7 @@
 
 ### Normal — 简单排名
 
-直接按分数降序排名，分数相同则并列：
+按 `rows` 的顺序为符合条件的选手排名，并沿用排序器的并列规则。例如，若 ICPC 排序器的 [sortCriteria](./sorter.md#sortcriteria) 只指定了 `["scoreTime.asc"]`，Normal 列也只比较总罚时。
 
 ```json
 {
@@ -88,7 +88,7 @@ Normal 预设只计算排名，不会将选手分配到 segment 中。如需自�
 
 ### UniqByUserField — 按字段去重
 
-按指定字段去重，每个唯一值只保留排名最高的选手。典型用途是「学校排名」：
+按指定字段去重。每个字段值只保留 `rows` 中第一位符合条件的选手，并列时也按行序选取。对保留的选手重新排名时沿用排序器的并列规则。典型用途是学校排名。
 
 ```json
 {
@@ -137,7 +137,7 @@ Normal 预设只计算排名，不会将选手分配到 segment 中。如需自�
 
 上述示例表示：4 金、4 银、4 铜。
 
-`noTied` 选项可强制不并列，按 `rows` 数组顺序决定计算时归入哪个奖区：
+`noTied` 仅在分配奖区时按 `rows` 顺序拆分并列，显示名次保持不变。
 
 ```json
 {
@@ -146,7 +146,7 @@ Normal 预设只计算排名，不会将选手分配到 segment 中。如需自�
 ```
 
 :::warning 注意
-谨慎使用 noTied 选项，因为它可能导致排名不公平。建议仅在确定需要绝对奖牌数量的比赛中使用。
+建议仅在奖牌数量必须固定时使用 `noTied`。如需在排名时区分同分选手，请配置 [sortCriteria](./sorter.md#sortcriteria)。
 :::
 
 #### 按比例（ratio）
@@ -168,7 +168,7 @@ Normal 预设只计算排名，不会将选手分配到 segment 中。如需自�
 |------|------|--------|
 | `rounding` | 取整方式：`"floor"` / `"ceil"` / `"round"` | `"ceil"` |
 | `denominator` | 分母计算方式：`"all"` / `"submitted"` / `"scored"` | `"all"` |
-| `noTied` | 是否强制不并列 | `false` |
+| `noTied` | 是否仅在分配奖区时按行序拆分并列 | `false` |
 
 #### 同时使用 ratio 和 count
 

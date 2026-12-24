@@ -1,7 +1,7 @@
 {
   "type": "general",
-  "version": "0.3.14",
-  "remarks": "This is a demo ranklist.",
+  "version": "0.4.0",
+  "remarks": "This example scores one team on two problems. Problem statistics cover the full contest.",
   "contributors": [
     "bLue <mail@example.com> (https://example.com/)"
   ],
@@ -84,9 +84,9 @@
         "avatar": ""
       },
       "score": {
-        "value": 9,
+        "value": 2,
         "time": [
-          1427,
+          166,
           "min"
         ]
       },

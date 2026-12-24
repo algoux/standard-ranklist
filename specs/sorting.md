@@ -18,7 +18,7 @@ The `algorithm` field determines which sorter type is in use.
 
 | Algorithm Value | Sorter Type | Description |
 |-----------------|-------------|-------------|
-| `"ICPC"` | [SorterICPC](#sortericpc) | ICPC-style sorting (solved count, then penalty time) |
+| `"ICPC"` | [SorterICPC](#sortericpc) | Configurable ICPC ranking and tie handling |
 | `"score"` | [SorterScore](#sorterscore) | Score-based sorting |
 
 Implementations that encounter an unknown `algorithm` value SHOULD ignore the sorter and preserve the original row order.
@@ -27,7 +27,7 @@ Implementations that encounter an unknown `algorithm` value SHOULD ignore the so
 
 ## SorterICPC
 
-The ICPC sorter orders users by the classic ICPC ranking rules: first by the number of problems solved (descending), then by total penalty time (ascending).
+The ICPC sorter uses the same ordered criteria for sorting and for ties in all rank series.
 
 ```json
 {
@@ -51,17 +51,25 @@ The ICPC sorter orders users by the classic ICPC ranking rules: first by the num
 | `noPenaltyResults` | `array<`[SolutionResultFull](ranklist.md#solutionresultfull) `\| null>` | No | `["FB", "AC", "?", "NOUT", "CE", "UKE", null]` | Solution results that do NOT incur penalty. Values MUST be from the [SolutionResultFull](ranklist.md#solutionresultfull) enumeration or `null` |
 | `timePrecision` | [TimeUnit](data-types.md#timeunit) | No | — | Time unit precision for penalty calculation |
 | `timeRounding` | `string` | No | `"floor"` | Rounding method for time precision conversion |
-| `rankingTimePrecision` | [TimeUnit](data-types.md#timeunit) | No | — | Time unit precision for ranking comparison |
-| `rankingTimeRounding` | `string` | No | `"floor"` | Rounding method for ranking time precision conversion |
+| `rankingTimePrecision` | [TimeUnit](data-types.md#timeunit) | No | — | Comparison unit for both total penalty and last effective acceptance |
+| `rankingTimeRounding` | `string` | No | `"floor"` | Round each selected time key independently, only when a ranking unit is set |
+| `sortCriteria` | `string[]` | No | See below | Ordered criteria for sorting and determining ties, added in 0.4.0 |
 
 ### Sorting Order
 
-Users are sorted by the following criteria in order of priority:
+The ranklist's `version` determines the default when `sortCriteria` is omitted. For 0.4.0 and later, the default is `["scoreValue.desc", "scoreTime.asc", "lastAccepted.asc"]`. Earlier versions default to `["scoreValue.desc", "scoreTime.asc"]`. An explicit list MUST contain one or more distinct entries from the following table. The first entry has the highest priority. Compare entries in order and stop at the first difference.
 
-1. **Number of problems solved** — descending (more solved = better rank)
-2. **Total penalty time** — ascending (less penalty = better rank)
+The JSON Schema intentionally omits a fixed `default` for this field. Consumers should resolve the criteria from the ranklist version before sorting. For example, an explicit `["scoreTime.asc"]` compares only total penalty, even in a Normal series.
 
-Users with equal solved count and equal penalty time are considered **tied** and MUST receive the same rank.
+| Criterion | Value | Order |
+|---|---|---|
+| `scoreValue.desc` | `score.value` | Higher first |
+| `scoreTime.asc` | `score.time` after optional ranking precision conversion, or zero if absent | Lower first |
+| `lastAccepted.asc` | Latest effective acceptance after optional ranking precision conversion | Earlier first |
+
+For each problem whose confirmed result is `AC` or `FB`, use the first such submission in the chronological history. If that entry is unavailable, use the accepted status time. Skip missing times, repeated accepts and frozen results (`?`). Take the latest of those submission times before applying ranking precision. Wrong-attempt penalties and per-problem scoring precision do not enter this comparison. If there are no known accepted times, use zero.
+
+Only users equal on every selected criterion tie. Ties preserve input order and share a rank, with the next rank advancing by the group size (e.g. `1, 1, 3`). Apply this rule within each series' eligible population. The `noTied` option affects segment assignment only.
 
 ### Penalty Time Calculation
 
@@ -99,7 +107,7 @@ Any submission whose result appears in this list is excluded from the penalty tr
 
 ### Time Precision
 
-The ICPC penalty calculation involves two optional time precision stages. The full computation pipeline is:
+ICPC scoring and ranking use separate precision settings. Apply scoring precision before summing penalties and ranking precision when comparing rows.
 
 ```
 Step 1: Time Conversion (if timePrecision is set)
@@ -114,13 +122,14 @@ Step 2: Penalty Calculation
    (This is the "display penalty" stored in RankScore.time)
 
 Step 3: Ranking Conversion (if rankingTimePrecision is set)
-   ranking_penalty = convert total_penalty to rankingTimePrecision unit,
-                     applying rankingTimeRounding
-   (Used ONLY for ranking comparison, NOT for display)
+   ranking_penalty = round(convert(total_penalty, rankingTimePrecision), rankingTimeRounding)
+   ranking_last = round(convert(last_effective_acceptance, rankingTimePrecision), rankingTimeRounding)
+   Keep the unconverted values for display.
 
 Step 4: Sorting
-   Sort users by: solved count (desc), then ranking_penalty (asc)
-   Users with equal solved count and equal ranking_penalty are tied
+   Compare the configured criteria. Use ranking_penalty for scoreTime.asc
+   and ranking_last for lastAccepted.asc. Skip keys absent from sortCriteria.
+   All selected values must be equal for a tie.
 ```
 
 #### `timePrecision` and `timeRounding`
@@ -138,17 +147,13 @@ When `timePrecision` is absent, all calculations use the raw time values at thei
 
 #### `rankingTimePrecision` and `rankingTimeRounding`
 
-*Since version 0.3.7.*
+Introduced in 0.3.7 for total penalty, these options also govern the last effective acceptance from 0.4.0.
 
-These fields control an **additional** time precision conversion applied to the **total penalty time** after penalty calculation, but **only for the purpose of ranking comparison**.
+When `rankingTimePrecision` is set, implementations MUST independently convert each selected time key to that unit and then apply `rankingTimeRounding`. The supported methods are `floor` (default), `ceil` and `round` (nearest integer, half toward positive infinity). Use the same keys for ordering and rank equality. Without a ranking unit, compare the original values and ignore `rankingTimeRounding`.
 
-This means two users whose total penalty times differ only at a precision finer than `rankingTimePrecision` will be treated as tied.
+This conversion MUST preserve the stored score, submission times and status summaries. `timePrecision` and `timeRounding` affect only the per-problem time used to calculate the penalty. Earlier SRK versions default to two criteria, so only total penalty participates in that time comparison.
 
-> **Example:** If total penalties are 301 minutes and 299 minutes, and `rankingTimePrecision` is `"h"`, both round to 5 hours with `"floor"`, resulting in a tie.
-
-When `rankingTimePrecision` is absent, the total penalty time is compared at its full precision with **no rounding applied**.
-
-These fields do NOT affect the displayed penalty time — only the ranking order.
+For example, two teams solve the same number of problems with identical penalties. Their last effective acceptances are `0:28:47.567` and `0:28:49.143`. At full precision the earlier team wins. With `rankingTimePrecision: "min"` and `floor`, both compare as 28 minutes and share a rank. At 28 and 29 minutes the teams still rank separately.
 
 ### Penalty Calculation Example
 

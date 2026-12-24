@@ -20,24 +20,34 @@ Time unit enumeration:
 
 | Value | Meaning |
 |-------|---------|
+| `"ns"` | Nanoseconds |
+| `"us"` | Microseconds |
 | `"ms"` | Milliseconds |
 | `"s"` | Seconds |
-| `"min"` | Minutes |
+| `"m"`, `"min"` | Minutes |
 | `"h"` | Hours |
 | `"d"` | Days |
 
 ### TimeDuration
 
-Time duration, in the format `[value, unit]`:
+Use a `[number, TimeUnit]` tuple or a [TimeDurationString](#timedurationstring). The tuple value must be finite. Fractions such as `[1.5, "h"]` are valid, though integers are preferable for precision.
 
-```json
-[25, "ms"]
-[120, "s"]
-[60, "min"]
-[5, "h"]
-```
+Version 0.4.0 adds the units `ns`, `us` and `m`. The minute unit `m` and its alias `min` are interchangeable. Both `[5, "m"]` and `[5, "min"]` mean five minutes.
 
-The value must be a non-negative finite number. It can be non-integer (e.g., `[1.5, "h"]`), but integers are recommended.
+### TimeDurationString
+
+Since 0.4.0, durations can also use `[-]H:MM:SS[.fraction]`. Include the hour field even when it is zero. Hours can exceed 23. Minutes and seconds each have two digits in the range 00–59. The optional fraction has 1–9 digits. A leading minus sign applies to the whole duration.
+
+Prefer 3, 6 or 9 fractional digits for milliseconds, microseconds or nanoseconds respectively. Add trailing zeros as needed. For example, write 100 ms as `"0:00:00.100"`. The shorter `"0:00:00.1"` is also valid and has the same value.
+
+| String | Duration |
+|---|---|
+| `"0:05:04"` | 5 minutes and 4 seconds |
+| `"10:07:21"` | 10 hours, 7 minutes and 21 seconds |
+| `"2:00:00.042"` | 2 hours and 42 milliseconds |
+| `"0:00:00.123400"` | 123 milliseconds and 400 microseconds |
+| `"0:00:01.123456789"` | 1 second, 123 milliseconds, 456 microseconds and 789 nanoseconds |
+| `"-0:14:50"` | −890 seconds |
 
 ## Text & Internationalization
 

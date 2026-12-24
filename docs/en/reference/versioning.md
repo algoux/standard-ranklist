@@ -21,6 +21,7 @@ srk is currently in the `0.x` stage, and the API is considered **unstable**:
 
 | Version | Major Changes |
 |---------|---------------|
+| 0.4.0 | Added [duration strings](./data-types.md#timedurationstring) and the units `ns`, `us` and `m`. ICPC [sortCriteria](../guide/sorter.md#sortcriteria) defaults to three criteria. Total penalty and last effective acceptance share a ranking unit and are rounded independently. |
 | 0.3.14 | Added `extendedAlgorithms` for ICPC sorter derived algorithms |
 | 0.3.13 | Added `ExternalUser.role` field and `SolutionResultFull` enum `IDLE` |
 | 0.3.12 | Added `RelativePath` image type |

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.4.0
+
+- Feature: add signed duration strings with up to nine fractional digits and add `ns`, `us` and `m` to tuple units
+- Feature: add ICPC `sortCriteria` for both sorting and ties. By default, the last effective acceptance breaks equal scores and penalties from 0.4.0 onward
+- Feature: apply `rankingTimePrecision` and `rankingTimeRounding` independently to total penalty and the last effective acceptance when ranking
+
 ## 0.3.14
 
 - Feature: add `extendedAlgorithms` for ICPC sorter extended algorithms, which supported `CCPC26` algorithm

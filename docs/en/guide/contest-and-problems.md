@@ -27,15 +27,7 @@ A minimal Contest requires only three fields:
 
 ### Time Format
 
-srk uses a `[value, unit]` tuple format to represent time durations (TimeDuration):
-
-```json
-[5, "h"]      // 5 hours
-[300, "min"]  // 300 minutes
-[18000, "s"]  // 18000 seconds
-```
-
-Supported time units: `"ms"` (milliseconds), `"s"` (seconds), `"min"` (minutes), `"h"` (hours), `"d"` (days).
+From 0.4.0, `duration` and `frozenDuration` may mix tuples and strings. The values `[5, "h"]`, `[300, "m"]`, `[300, "min"]` and `"5:00:00"` all represent five hours. See [duration formats](../reference/data-types.md#timeduration).
 
 ### Scoreboard Freeze
 
