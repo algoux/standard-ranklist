@@ -15,7 +15,7 @@ An srk document is a JSON object (called a **Ranklist**) containing the followin
 ```json
 {
   "type": "general",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "contest": { ... },
   "problems": [ ... ],
   "series": [ ... ],
@@ -86,7 +86,7 @@ Defines a ranking dimension, such as "Overall Rank", "School Rank", "Regional Ra
 → See [Series & Segments](/en/guide/series-and-segments)
 
 ### Sorter
-Defines the sorting algorithm for rankings (e.g., ICPC rules or pure score sorting).
+Defines row order and ties for ICPC and score-based contests.
 
 → See [Sorting](/en/guide/sorter)
 

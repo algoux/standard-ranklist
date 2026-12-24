@@ -4,7 +4,7 @@ Standard Ranklist (srk) is a json format to describe many kinds of ranklists lik
 
 With srk, most of programming contest ranklists can be described in a standard format. It's easy to customize display style with different renderers and share everywhere.
 
-Version: `0.4.0` (updated on 2026-12-24)
+Version: `0.4.1` (updated on 2026-12-24)
 
 ## Files
 

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://unpkg.com/@algoux/standard-ranklist@0.4.0/schema.json",
+  "$id": "https://unpkg.com/@algoux/standard-ranklist@0.4.1/schema.json",
   "title": "Standard Ranklist Schema",
   "description": "Standard Ranklist",
   "type": "object",
@@ -1224,6 +1224,20 @@
           "const": "score"
         },
         "config": {
+          "type": "object",
+          "properties": {
+            "sortCriteria": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["scoreValue.desc", "scoreTime.asc"]
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Multi-level sort criteria for score sorter.\nThe first criterion has the highest priority, and the last criterion has the lowest priority.",
+              "since": "0.4.1"
+            }
+          },
           "description": "Score sorter configuration"
         }
       },

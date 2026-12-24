@@ -4,7 +4,7 @@ Copyright (c) algoUX. All rights reserved.
 ***************************************************************************** */
 
 export type Type = 'general';
-export type Version = '0.4.0';
+export type Version = '0.4.1';
 
 //#region common
 
@@ -672,6 +672,9 @@ export interface SorterICPCExtendedAlgorithmCCPC26 {
 
 export type SorterICPCExtendedAlgorithm = SorterICPCExtendedAlgorithmCCPC26;
 
+/** Ranking criteria shared by the score and ICPC sorters. */
+export type ScoreSortCriterion = 'scoreValue.desc' | 'scoreTime.asc';
+
 export interface SorterICPC extends SorterBase {
   algorithm: 'ICPC';
 
@@ -732,7 +735,7 @@ export interface SorterICPC extends SorterBase {
      * @defaultValue ['scoreValue.desc', 'scoreTime.asc', 'lastAccepted.asc']
      * @since 0.4.0
      */
-    sortCriteria?: Array<'scoreValue.desc' | 'scoreTime.asc' | 'lastAccepted.asc'>;
+    sortCriteria?: Array<ScoreSortCriterion | 'lastAccepted.asc'>;
 
     /**
      * Extended algorithms for ICPC sorter.
@@ -748,7 +751,15 @@ export interface SorterICPC extends SorterBase {
 export interface SorterScore extends SorterBase {
   algorithm: 'score';
 
-  config: any;
+  config: {
+    /**
+     * Multi-level sort criteria for score sorter.
+     * The first criterion has the highest priority, and the last criterion has the lowest priority.
+     * @defaultValue ['scoreValue.desc']
+     * @since 0.4.1
+     */
+    sortCriteria?: ScoreSortCriterion[];
+  };
 }
 
 /** Sorter type. */

@@ -11,7 +11,7 @@ srk 目前定义了两种排序算法：
 | 算法 | 适用场景 |
 |------|---------|
 | `"ICPC"` | ICPC 赛制，可配置排序和并列规则 |
-| `"score"` | 纯分数赛制（按总分降序） |
+| `"score"` | 分数赛制，可在同分时比较总用时 |
 
 ## ICPC 排序器
 
@@ -139,19 +139,23 @@ srk 目前定义了两种排序算法：
 
 ## Score 排序器
 
-适用于纯分数赛制：
+默认配置 `{}` 等价于 `{"sortCriteria": ["scoreValue.desc"]}`。按总分（`score.value`）降序排列，同分并列。
+
+从 0.4.1 起，部分得分比赛若规定同分时总用时短者优先，可这样配置。
 
 ```json
 {
   "sorter": {
     "algorithm": "score",
-    "config": {}
+    "config": {
+      "sortCriteria": ["scoreValue.desc", "scoreTime.asc"]
+    }
   }
 }
 ```
 
-按 `score.value` 降序排列，分数相同则并列。
+`sortCriteria` 只支持 `scoreValue.desc` 和 `scoreTime.asc`。显式列表至少包含一项，不能重复。各榜单按列表顺序比较，所有选中项都相同才并列。
 
-`config` 目前未定义具体选项，保留为空对象即可。
+上例中，两队同为 140 分，总用时 61 秒的队伍排在 62 秒的队伍之前。直接比较榜单提供的 `score.time`，保留原始精度，缺失时按 0 处理。排序不重算罚时，也不读取最后通过时间。
 
 > 完整字段定义请参阅 [Sorter 规范](https://github.com/algoux/standard-ranklist/blob/master/specs/sorting.md)

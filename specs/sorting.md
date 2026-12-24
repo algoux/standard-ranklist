@@ -189,28 +189,28 @@ Given the following configuration and data:
 
 ## SorterScore
 
-The score sorter orders users by their total score value.
+The score sorter compares stored scores, including partial scores. By default, higher totals rank first and equal totals tie. The following example breaks ties by total time.
 
 ```json
 {
   "algorithm": "score",
-  "config": {}
+  "config": {
+    "sortCriteria": ["scoreValue.desc", "scoreTime.asc"]
+  }
 }
 ```
 
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
 | `algorithm` | `"score"` | Yes | — | Algorithm identifier |
-| `config` | `object` | Yes | — | Algorithm configuration (currently unspecified) |
+| `config` | `object` | Yes | — | Use `{}` for the default order. Consumers SHOULD ignore unknown properties. |
 
-### Sorting Order
+### Config Fields
 
-Users are sorted by `RankScore.value` in **descending** order (higher score = better rank).
+| Field | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| `sortCriteria` | `string[]` | No | `["scoreValue.desc"]` | Ordered criteria for sorting and ties, added in 0.4.1 |
 
-Users with equal scores are considered tied and MUST receive the same rank.
+An explicit list MUST contain one or more distinct entries from `scoreValue.desc` (higher `score.value` first) and `scoreTime.asc` (lower `score.time` first). Compare them in the given order. Within each series, users MUST share a rank exactly when all selected values are equal. Preserve input order within ties and advance the next rank by the size of the group.
 
-### Config
-
-The `config` object for the score sorter is currently **unspecified** and reserved for future extension. Implementations SHOULD accept any valid JSON object for this field and ignore unknown properties.
-
-Producers SHOULD provide an empty object `{}` for the `config` field.
+Compare the supplied [RankScore](ranklist.md#rankscore) time at its original precision, using zero when absent. The score sorter MUST NOT recalculate scores or penalties from problem statuses or use the last acceptance time.

@@ -2,7 +2,7 @@ import * as srk from '.';
 
 export const ranklist: srk.Ranklist = {
   type: 'general',
-  version: '0.4.0',
+  version: '0.4.1',
   remarks: 'This example scores one team on two problems. Problem statistics cover the full contest.',
   contributors: ['bLue <mail@example.com> (https://example.com/)'],
   contest: {

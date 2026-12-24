@@ -58,7 +58,7 @@ assert.equal(config.rankingTimeRounding.default, 'floor');
 assert(!Object.hasOwn(config.rankingTimePrecision, 'default'));
 
 const withDefaults = addFormats(new Ajv({ strict: false, allErrors: true, useDefaults: true })).compile(schema);
-for (const version of ['0.3.14', '0.4.0']) {
+for (const version of ['0.3.14', '0.4.0', '0.4.1']) {
   for (const algorithm of ['ICPC', 'score']) {
     const doc = JSON.parse(JSON.stringify(demo));
     doc.version = version;
@@ -83,4 +83,20 @@ for (const sortCriteria of [['scoreTime.asc'], criteria.items.enum.slice(0, 2), 
 }
 for (const sortCriteria of [[], ['scoreTime.desc'], ['scoreTime.asc', 'scoreTime.asc']]) {
   assert(!validateSorter({ algorithm: 'ICPC', config: { sortCriteria } }));
+}
+const scoreKeys = definitions.SorterScore.properties.config.properties.sortCriteria.items.enum;
+assert.deepEqual(scoreKeys, criteria.items.enum.slice(0, 2));
+assert(validateSorter({ algorithm: 'score', config: {} }));
+for (const sortCriteria of [['scoreValue.desc'], ['scoreTime.asc'], scoreKeys, [...scoreKeys].reverse()]) {
+  assert(validateSorter({ algorithm: 'score', config: { sortCriteria } }));
+}
+for (const sortCriteria of [
+  [],
+  'scoreValue.desc',
+  ['scoreValue.desc', 'scoreValue.desc'],
+  ['scoreTime.desc'],
+  ['lastAccepted.asc'],
+  criteria.items.enum,
+]) {
+  assert(!validateSorter({ algorithm: 'score', config: { sortCriteria } }));
 }

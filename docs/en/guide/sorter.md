@@ -11,7 +11,7 @@ srk currently defines two sorting algorithms:
 | Algorithm | Use Case |
 |-----------|----------|
 | `"ICPC"` | ICPC with configurable sorting and ties |
-| `"score"` | Pure score format (by total score descending) |
+| `"score"` | Score-based contests with an optional total-time tie-break |
 
 ## ICPC Sorter
 
@@ -139,19 +139,23 @@ Ranking conversion preserves stored penalties, statuses and submission times. Fo
 
 ## Score Sorter
 
-For pure score-based formats:
+The default configuration `{}` is equivalent to `{"sortCriteria": ["scoreValue.desc"]}`. Higher total scores (`score.value`) rank first and equal scores tie.
+
+Starting with 0.4.1, a partial-scoring contest can use the following configuration to favor the shorter total time when scores are equal.
 
 ```json
 {
   "sorter": {
     "algorithm": "score",
-    "config": {}
+    "config": {
+      "sortCriteria": ["scoreValue.desc", "scoreTime.asc"]
+    }
   }
 }
 ```
 
-Sorts by `score.value` in descending order; equal scores result in a tie.
+The only supported criteria are `scoreValue.desc` and `scoreTime.asc`. An explicit list must contain at least one entry, with no duplicates. Each series compares the criteria in order and awards a tie only when all selected values match.
 
-`config` currently has no defined options — keep it as an empty object.
+In this example, if two teams score 140 points, the team taking 61 seconds ranks ahead of the team taking 62 seconds. The sorter uses the stored `score.time` at full precision, treating a missing time as zero. It skips penalty calculations and ignores the last acceptance time.
 
 > For complete field definitions, see the [Sorter Spec](https://github.com/algoux/standard-ranklist/blob/master/specs/sorting.md)

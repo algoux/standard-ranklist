@@ -15,7 +15,7 @@ srk 是**静态**榜单数据格式。也即：它是一份可以完整描述榜
 ```json
 {
   "type": "general",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "contest": { ... },
   "problems": [ ... ],
   "series": [ ... ],
@@ -86,7 +86,7 @@ Ranklist
 → 详见 [排名系列与奖区](/zh/guide/series-and-segments)
 
 ### Sorter（排序器）
-定义排名的排序算法（如 ICPC 规则或纯分数排序）。
+定义行序与并列规则，支持 ICPC 和分数赛制。
 
 → 详见 [排序算法](/zh/guide/sorter)
 

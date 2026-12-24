@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.4.1
+
+- Feature: add optional `sortCriteria` to the `score` sorter to break ties by total time. Equal scores still tie by default
+
 ## 0.4.0
 
 - Feature: add signed duration strings with up to nine fractional digits and add `ns`, `us` and `m` to tuple units

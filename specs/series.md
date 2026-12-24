@@ -95,7 +95,7 @@ The Normal preset assigns ranks to eligible users in the order of `rows`.
 
 1. Select users: all users, or only official users if `includeOfficialOnly` is `true`.
 2. Preserve the [row order](sorting.md#overview) and number eligible users starting at 1.
-3. Apply the sorter's tie rules. For the ICPC sorter, users equal on all selected [sorting criteria](sorting.md#sorting-order) receive the same rank. The next rank advances by the size of the tied group.
+3. Apply the sorter's tie rules. For both [ICPC](sorting.md#sorting-order) and [score](sorting.md#sorterscore), users equal on all selected criteria receive the same rank. The next rank advances by the size of the tied group.
 
 > **Note:** The Normal preset computes ranks only. It does **not** define a segment assignment algorithm. The `segments` array, if present on the parent `RankSeries`, is used for visual presentation only. To assign users to segments algorithmically, use the [ICPC preset](#preset-icpc) with `count` or `ratio` options.
 
